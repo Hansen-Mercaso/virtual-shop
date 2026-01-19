@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - Steam 充值卡 100元 | VSHOP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #00FFFF;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --gradient-neon: linear-gradient(135deg, #00FFFF 0%, #a855f7 50%, #ec4899 100%);
+            --gradient-card: linear-gradient(135deg, rgba(0, 245, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-neon: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--accent-cyan);
+            top: -100px;
+            right: -100px;
+        }
+
+        .bg-orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-purple);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            background: rgba(10, 14, 23, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-cyan);
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .breadcrumb span {
+            color: var(--text-secondary);
+        }
+
+        .breadcrumb .current {
+            color: var(--text-primary);
+        }
+
+        /* Product Detail */
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .product-gallery {
+            position: relative;
+        }
+
+        .product-main-image {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .product-main-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+        }
+
+        .product-icon {
+            position: relative;
+            z-index: 1;
+            animation: iconFloat 3s ease-in-out infinite;
+            color: var(--accent-cyan);
+        }
+
+        .product-icon svg {
+            width: 120px;
+            height: 120px;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .product-badge-large {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 0.5rem 1.2rem;
+            background: var(--accent-pink);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 2;
+            box-shadow: 0 0 20px var(--accent-pink);
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            width: fit-content;
+            margin-bottom: 1rem;
+        }
+
+        .product-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .product-meta {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .meta-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meta-value.stock {
+            color: var(--accent-green);
+        }
+
+        .meta-value.sales {
+            color: var(--accent-purple);
+        }
+
+        .stock-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .price-section {
+            margin-bottom: 2rem;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .price-current-large {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        .price-original-large {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        .price-discount {
+            padding: 0.3rem 0.8rem;
+            background: rgba(236, 72, 153, 0.2);
+            border: 1px solid var(--accent-pink);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-pink);
+        }
+
+        /* Quantity Selector */
+        .quantity-section {
+            margin-bottom: 2rem;
+        }
+
+        .quantity-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: rgba(0, 245, 255, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .quantity-input {
+            width: 80px;
+            height: 50px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+        }
+
+        .quantity-total {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        .quantity-total span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .btn-buy {
+            flex: 1;
+            padding: 1.2rem 2rem;
+            background: var(--gradient-neon);
+            border: none;
+            border-radius: 16px;
+            color: var(--bg-primary);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .btn-buy:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-neon);
+        }
+
+        .btn-buy svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Product Details Tabs */
+        .product-details-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+        }
+
+        .details-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .details-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--gradient-neon);
+            border-radius: 2px;
+        }
+
+        .details-content {
+            color: var(--text-secondary);
+            line-height: 2;
+        }
+
+        .details-content h4 {
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .details-content ul {
+            padding-left: 1.5rem;
+        }
+
+        .details-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--glass-border);
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-copyright {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="bg-effects">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+    <div class="grid-bg"></div>
+
+    <header>
+        <div class="header-inner">
+            <a href="01-home.html" class="logo">VSHOP</a>
+            <nav class="nav-links">
+                <a href="01-home.html" class="nav-link">首页</a>
+                <a href="#" class="nav-link">全部商品</a>
+                <a href="04-order-query.html" class="nav-link">订单查询</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb animate-in">
+                <a href="01-home.html">首页</a>
+                <span>/</span>
+                <a href="#">游戏点卡</a>
+                <span>/</span>
+                <span class="current">Steam 充值卡 100元</span>
+            </nav>
+
+            <!-- Product Detail -->
+            <div class="product-detail">
+                <div class="product-gallery animate-in delay-1">
+                    <div class="product-main-image">
+                        <span class="product-badge-large">热销</span>
+                        <div class="product-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-info animate-in delay-2">
+                    <div class="product-category">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        游戏点卡
+                    </div>
+
+                    <h1 class="product-title">Steam 充值卡 100元</h1>
+
+                    <p class="product-desc">
+                        Steam钱包充值卡，全球通用，即买即用。可用于购买Steam平台上的任意游戏、DLC、软件等内容。支持自动发货，购买后即时获取充值卡密。
+                    </p>
+
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">库存状态</span>
+                            <span class="meta-value stock">
+                                <span class="stock-indicator"></span>
+                                充足 (256件)
+                            </span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">累计销量</span>
+                            <span class="meta-value sales">12,580+</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">发货方式</span>
+                            <span class="meta-value">自动发货</span>
+                        </div>
+                    </div>
+
+                    <div class="price-section">
+                        <div class="price-row">
+                            <span class="price-label">售价</span>
+                            <span class="price-current-large">¥95</span>
+                            <span class="price-original-large">¥100</span>
+                            <span class="price-discount">省 ¥5</span>
+                        </div>
+                    </div>
+
+                    <div class="quantity-section">
+                        <div class="quantity-label">购买数量</div>
+                        <div class="quantity-selector">
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" disabled>−</button>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <button class="quantity-btn">+</button>
+                            </div>
+                            <div class="quantity-total">
+                                小计: <span>¥95</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-buy">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/>
+                            </svg>
+                            立即购买
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="product-details-section animate-in">
+                <h3 class="details-title">商品详情</h3>
+                <div class="details-content">
+                    <h4>商品说明</h4>
+                    <p>
+                        Steam充值卡是由Valve公司发行的官方充值卡，可用于Steam平台的钱包充值。充值后的余额可用于购买Steam商店中的任意游戏、DLC、软件、硬件等商品。
+                    </p>
+
+                    <h4>使用方法</h4>
+                    <ul>
+                        <li>购买成功后，系统将<span class="highlight">自动发放卡密</span>到订单详情页</li>
+                        <li>登录您的Steam账户，点击右上角账户名称</li>
+                        <li>选择「账户明细」→「充值Steam钱包」</li>
+                        <li>选择「兑换Steam钱包充值码」</li>
+                        <li>输入获得的卡密，点击「继续」完成充值</li>
+                    </ul>
+
+                    <h4>注意事项</h4>
+                    <ul>
+                        <li>充值卡仅支持<span class="highlight">中国区Steam账户</span>使用</li>
+                        <li>卡密为一次性使用，请妥善保管</li>
+                        <li>虚拟商品，一经售出概不退换</li>
+                        <li>如遇问题请保留订单号联系客服</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-logo">VSHOP</div>
+            <div class="footer-copyright">© 2026 VSHOP. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Quantity controls
+        const quantityInput = document.querySelector('.quantity-input');
+        const minusBtn = document.querySelector('.quantity-btn:first-child');
+        const plusBtn = document.querySelector('.quantity-btn:last-child');
+        const totalSpan = document.querySelector('.quantity-total span');
+        const unitPrice = 95;
+
+        function updateTotal() {
+            const quantity = parseInt(quantityInput.value) || 1;
+            totalSpan.textContent = '¥' + (quantity * unitPrice);
+            minusBtn.disabled = quantity <= 1;
+            plusBtn.disabled = quantity >= 10;
+        }
+
+        minusBtn.addEventListener('click', () => {
+            let val = parseInt(quantityInput.value) || 1;
+            if (val > 1) {
+                quantityInput.value = val - 1;
+                updateTotal();
+            }
+        });
+
+        plusBtn.addEventListener('click', () => {
+            let val = parseInt(quantityInput.value) || 1;
+            if (val < 10) {
+                quantityInput.value = val + 1;
+                updateTotal();
+            }
+        });
+
+        quantityInput.addEventListener('change', () => {
+            let val = parseInt(quantityInput.value) || 1;
+            val = Math.max(1, Math.min(10, val));
+            quantityInput.value = val;
+            updateTotal();
+        });
+    </script>
+</body>
+</html>

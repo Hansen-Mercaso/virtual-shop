@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(superpowers:writing-plans)",
+      "Bash(if not exist \"C:\\\\workspace\\\\hansen\\\\virtual-shop\\\\docs\\\\plans\" mkdir \"C:\\\\workspace\\\\hansen\\\\virtual-shop\\\\docs\\\\plans\")",
+      "Bash(node:*)",
+      "Bash(npm --version:*)",
+      "Skill(superpowers:brainstorming)",
+      "Bash(set PYTHONIOENCODING=utf-8)",
+      "Bash(python \"C:/Users/22675/.claude/skills/ui-ux-pro-max/scripts/search.py\":*)",
+      "Bash(python:*)"
+    ]
+  }
+}
